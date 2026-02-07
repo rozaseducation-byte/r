@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ڕاپۆرتی کۆتایی ڕۆزا سەرکۆ</title>
+    <style>
+        :root {
+            --royal-purple: #2d0050;
+            --mid-purple: #4b0082;
+            --accent-purple: #6a0dad;
+            --footer-bg: #f2f2f2;
+            --white: #ffffff;
+        }
+
+        * { box-sizing: border-box; -webkit-print-color-adjust: exact; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            background-color: #e5e5e5;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .report-page {
+            width: 100%;
+            max-width: 800px;
+            background: var(--white);
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .royal-header {
+            background: linear-gradient(135deg, var(--royal-purple), var(--mid-purple));
+            color: white;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 85px 1fr;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-wrapper {
+            width: 80px; height: 80px;
+            background: white; border-radius: 50%;
+            border: 2px solid var(--accent-purple);
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; cursor: pointer;
+        }
+        .logo-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+
+        .header-input {
+            background: transparent; border: none; color: white;
+            width: 100%; outline: none; font-family: inherit;
+            resize: none; overflow: hidden; display: block;
+        }
+        .input-school { font-size: 20px; font-weight: bold; }
+        .input-title { font-size: 15px; border-bottom: 1px solid rgba(255,255,255,0.2); }
+
+        .content-area { padding: 15px; flex-grow: 1; }
+
+        .week-container { margin-bottom: 25px; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }
+
+        .week-header {
+            background: linear-gradient(135deg, var(--royal-purple), var(--mid-purple));
+            padding: 12px;
+            display: flex; justify-content: space-between; align-items: center;
+            color: white;
+        }
+        .week-header input { border: none; background: transparent; font-weight: bold; color: white; outline: none; font-family: inherit; }
+        
+        .student-block { padding: 15px; border-bottom: 2px solid #eee; position: relative; }
+        
+        .student-identity { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .student-name-input { flex-grow: 1; font-size: 17px; font-weight: bold; border: 1px solid #ddd; padding: 10px; border-radius: 5px; color: var(--royal-purple); font-family: inherit; }
+        
+        /* بچوککردنەوەی چوارگۆشەی وێنە بۆ جێبوونەوەی تەواو */
+        .student-pic-square {
+            width: 80px; height: 80px; border: 2px solid #ddd; border-radius: 8px;
+            overflow: hidden; cursor: pointer; background: #fafafa;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .student-pic-square img { width: 100%; height: 100%; object-fit: contain; }
+
+        textarea {
+            width: 100%; min-height: 40px; padding: 10px; border: 1px solid #eee;
+            border-radius: 5px; font-size: 14px; line-height: 1.6; resize: none; overflow: hidden;
+            background: #fff; margin-top: 5px; display: block; font-family: inherit;
+        }
+
+        .entry-field { margin-bottom: 12px; }
+        .entry-field input { border: none; font-weight: bold; color: var(--mid-purple); font-size: 14px; outline: none; background: transparent; font-family: inherit; }
+
+        .field-eval { 
+            border-top: 1px dashed #ccc; 
+            padding-top: 10px; 
+            margin-top: 10px;
+            position: relative;
+        }
+        .btn-del-eval {
+            color: #ff4757; font-size: 10px; cursor: pointer; background: #fff1f2;
+            border: 1px solid #ffdada; padding: 2px 6px; border-radius: 4px; 
+            float: left; font-family: inherit;
+        }
+
+        .gray-footer {
+            background-color: var(--footer-bg); padding: 20px;
+            border-top: 1px solid #ccc; text-align: center;
+        }
+        .quote-text { color: #333; font-size: 13px; font-weight: 600; margin-bottom: 8px; line-height: 1.6; }
+        .platform-text { color: #555; font-size: 11px; margin-bottom: 5px; }
+        .designer-text { color: var(--accent-purple); font-size: 10px; font-weight: bold; }
+
+        .actions { position: fixed; bottom: 15px; left: 15px; display: flex; gap: 8px; }
+        .btn { padding: 10px 18px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-family: inherit; }
+        .btn-print { background: #e67e22; color: white; }
+        .btn-save { background: #27ae60; color: white; }
+        .btn-add { background: var(--accent-purple); color: white; margin: 10px; font-family: inherit; }
+        .btn-del-st { background: #ff4757; color: white; font-size: 10px; padding: 4px 8px; border-radius: 4px; float: left; margin-bottom: 5px; font-family: inherit; }
+
+        @media print {
+            .actions, .btn-add, .btn-del-st, .btn-del-eval { display: none !important; }
+            body { padding: 0; background: white; }
+            .report-page { box-shadow: none; width: 100%; max-width: 100%; }
+            textarea, .header-input { height: auto !important; overflow: visible !important; border: 1px solid transparent !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="report-page">
+    <div class="royal-header">
+        <div class="logo-wrapper" onclick="document.getElementById('l-up').click()">
+            <img id="l-img" style="display:none">
+            <span id="l-txt" style="font-size:10px; color:#666">لۆگۆ</span>
+        </div>
+        <input type="file" id="l-up" hidden onchange="pv(this, 'l-img', 'l-txt')">
+        <div class="header-content">
+            <textarea class="header-input input-school" oninput="sz(this)" rows="1">ناوی قوتابخانە</textarea>
+            <textarea class="header-input input-title" oninput="sz(this)" rows="1">ڕاپۆرتی هەفتانەی مامۆستای پەروەردەی تایبەت</textarea>
+            <textarea class="header-input" style="font-size:13px; opacity:0.9" oninput="sz(this)" rows="1">ناوی مامۆستا: </textarea>
+        </div>
+    </div>
+
+    <div class="content-area">
+        <div id="w-list"></div>
+        <div class="week-container">
+            <div class="week-header" style="background: #eee; color: #333;"><input type="text" value="تێبینی گشتی مانگ" style="color: #333;"></div>
+            <div style="padding: 10px;"><textarea oninput="sz(this)" placeholder="..."></textarea></div>
+        </div>
+    </div>
+
+    <div class="gray-footer">
+        <div class="quote-text">
+            { پەروەردەی تایبەت هونەرە نەک ئەرک <br>
+            هونەری گۆڕینی گرفت بۆ دەرفەت ، وە گۆڕینی نائومێدی بۆ سەرکەوتن }
+        </div>
+        <div class="platform-text">
+            📖 ئەم پلاتفۆڕمە بۆ ئاسانکاری کاری مامۆستایانی پەروەردەی تایبەت دروست کراوە ♿
+        </div>
+        <div class="designer-text">
+            لەلایەن ڕۆزا سەرکۆ
+        </div>
+    </div>
+</div>
+
+<div class="actions">
+    <button class="btn btn-save" onclick="sv()">💾 پاشەکەوت</button>
+    <button class="btn btn-print" onclick="pr()">🖨️ چاپکردن</button>
+</div>
+
+<script>
+    const wn = ["هەفتەی یەکەم", "هەفتەی دووەم", "هەفتەی سێیەم", "هەفتەی چوارەم"];
+
+    function init() {
+        const wrap = document.getElementById('w-list');
+        wn.forEach((n, i) => {
+            const c = document.createElement('div');
+            c.className = 'week-container';
+            c.innerHTML = `
+                <div class="week-header">
+                    <input type="text" value="${n}">
+                    <div style="font-size:13px">📅 <input type="text" placeholder="بەروار" style="width:100px; color:white"></div>
+                </div>
+                <div id="sl-${i}"></div>
+                <button class="btn btn-add" onclick="as(${i})">+ زیادکردنی قوتابی</button>
+            `;
+            wrap.appendChild(c);
+        });
+        ld();
+    }
+
+    function as(wi, d = null) {
+        const l = document.getElementById(`sl-${wi}`);
+        const id = Math.random().toString(36).substr(2, 5);
+        const b = document.createElement('div');
+        b.className = 'student-block';
+        b.innerHTML = `
+            <button class="btn-del-st" onclick="this.parentElement.remove()">سڕینەوەی قوتابی</button>
+            <div class="student-identity">
+                <input type="text" class="student-name-input" placeholder="ناوی قوتابی" value="${d?.name || ''}">
+                <div class="student-pic-square" onclick="document.getElementById('f-${id}').click()">
+                    <img id="v-${id}" src="${d?.pic || ''}" style="${d?.pic ? 'display:block' : 'display:none'}">
+                    <span id="t-${id}" style="${d?.pic ? 'display:none' : 'display:block; font-size:11px; color:#999'}">وێنە</span>
+                </div>
+                <input type="file" id="f-${id}" hidden onchange="pv(this, 'v-${id}', 't-${id}')">
+            </div>
+            <div class="entry-field"><input type="text" value="بابەت:"><textarea oninput="sz(this)">${d?.s || ''}</textarea></div>
+            <div class="entry-field"><input type="text" value="هۆکاری فێرکاری:"><textarea oninput="sz(this)">${d?.h || ''}</textarea></div>
+            <div class="entry-field"><input type="text" value="تێبینی:"><textarea oninput="sz(this)">${d?.n || ''}</textarea></div>
+            <div class="entry-field field-eval">
+                <button class="btn-del-eval" onclick="this.parentElement.remove()">سڕینەوەی هەڵسەنگاندن</button>
+                <input type="text" value="هەڵسەنگاندنی کۆتایی هەفتە:">
+                <textarea oninput="sz(this)">${d?.eval || ''}</textarea>
+            </div>
+        `;
+        l.appendChild(b);
+        b.querySelectorAll('textarea').forEach(sz);
+    }
+
+    function sz(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+    function pv(i, im, tx) {
+        if (i.files && i.files[0]) {
+            const r = new FileReader();
+            r.onload = e => {
+                const img = document.getElementById(im);
+                img.src = e.target.result; img.style.display = 'block';
+                document.getElementById(tx).style.display = 'none';
+            };
+            r.readAsDataURL(i.files[0]);
+        }
+    }
+    function pr() { document.querySelectorAll('textarea, .header-input').forEach(sz); window.print(); }
+    function sv() {
+        const rep = { 
+            school: document.querySelector('.input-school').value, 
+            title: document.querySelector('.input-title').value,
+            teacher: document.querySelectorAll('.header-input')[2].value,
+            logo: document.getElementById('l-img').src, 
+            weeks: [] 
+        };
+        for(let i=0; i<4; i++) {
+            const w = {
+                title: document.querySelectorAll('.week-header input:first-child')[i].value,
+                date: document.querySelectorAll('.week-header input[placeholder="بەروار"]')[i].value,
+                sts: []
+            };
+            document.querySelectorAll(`#sl-${i} .student-block`).forEach(s => {
+                w.sts.push({ 
+                    name: s.querySelector('.student-name-input').value, 
+                    pic: s.querySelector('.student-pic-square img').src, 
+                    s: s.querySelectorAll('textarea')[0].value, 
+                    h: s.querySelectorAll('textarea')[1].value, 
+                    n: s.querySelectorAll('textarea')[2].value,
+                    eval: s.querySelector('.field-eval textarea')?.value || null
+                });
+            });
+            rep.weeks.push(w);
+        }
+        localStorage.setItem('roza_fixed_final_v13', JSON.stringify(rep));
+        alert('پاشەکەوت کرا ✅');
+    }
+    function ld() {
+        const raw = localStorage.getItem('roza_fixed_final_v13');
+        if(!raw) return;
+        const d = JSON.parse(raw);
+        document.querySelector('.input-school').value = d.school;
+        document.querySelector('.input-title').value = d.title;
+        document.querySelectorAll('.header-input')[2].value = d.teacher;
+        if(d.logo?.startsWith('data')) { 
+            document.getElementById('l-img').src = d.logo; 
+            document.getElementById('l-img').style.display = 'block'; 
+            document.getElementById('l-txt').style.display = 'none'; 
+        }
+        d.weeks.forEach((w, i) => {
+            document.querySelectorAll('.week-header input:first-child')[i].value = w.title;
+            document.querySelectorAll('.week-header input[placeholder="بەروار"]')[i].value = w.date;
+            w.sts.forEach(s => {
+                as(i, s);
+                const lastSt = document.getElementById(`sl-${i}`).lastElementChild;
+                if(s.eval === null) { lastSt.querySelector('.field-eval')?.remove(); }
+            });
+        });
+    }
+    window.onload = init;
+</script>
+</body>
+</html>
